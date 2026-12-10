@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery Grinder — build the Field Notes site</title>
+<meta name="robots" content="noindex">
+<style>__UI_CSS__</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-left">
+    <span class="logo" aria-hidden="true">✳</span>
+    <strong>Gallery Grinder</strong>
+    <span class="hint" id="status">Drop images in the middle column to begin</span>
+  </div>
+  <div class="bar-actions">
+    <button class="btn ghost" id="btn-save" type="button">Save progress</button>
+    <label class="btn ghost file-label">Load progress<input type="file" id="input-load" accept="application/json,.json" hidden></label>
+    <button class="btn ghost danger" id="btn-reset" type="button">Reset</button>
+    <button class="btn primary" id="btn-zip" type="button">Download site .zip</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="pane settings-pane">
+    <h2>Site settings</h2>
+
+    <label class="field"><span>Site name</span>
+      <input type="text" data-set="brand" placeholder="Field Notes">
+      <em class="hint">Shown in the header, the footer, and the photo credit data.</em>
+    </label>
+
+    <label class="field"><span>Browser tab title</span>
+      <input type="text" data-set="title">
+      <em class="hint">The big blue link in Google. 50–60 characters works best.</em>
+    </label>
+
+    <label class="field"><span>Search result snippet</span>
+      <textarea data-set="description" rows="3"></textarea>
+      <em class="hint">The grey text under the Google link. 140–160 characters.</em>
+    </label>
+
+    <label class="field"><span>Your domain</span>
+      <input type="url" data-set="domain" placeholder="https://yourdomain.com">
+      <em class="hint">Used for canonical links, the sitemap, and social previews.</em>
+    </label>
+
+    <h2 class="group">Top banner (hero)</h2>
+
+    <label class="field"><span>Eyebrow label</span>
+      <input type="text" data-set="eyebrow">
+      <em class="hint">The small capitalised line above the headline — e.g. “An open visual archive”.</em>
+    </label>
+
+    <label class="field"><span>Headline</span>
+      <input type="text" data-set="h1">
+      <em class="hint">The biggest text on the page (the H1). One per page.</em>
+    </label>
+
+    <label class="field"><span>Intro paragraph</span>
+      <textarea data-set="heroCopy" rows="3"></textarea>
+      <em class="hint">The one or two sentences under the headline.</em>
+    </label>
+
+    <h2 class="group">Footer</h2>
+
+    <div class="row">
+      <label class="field"><span>Footer left</span><input type="text" data-set="footer"></label>
+      <label class="field"><span>Footer right</span><input type="text" data-set="footerNote"></label>
+    </div>
+
+    <h2 class="group">Licensing &amp; credit</h2>
+
+    <label class="field"><span>Licence name</span>
+      <input type="text" data-set="licenseName" placeholder="CC BY 4.0">
+      <em class="hint">Tells visitors and Google how your photos may be re-used.</em>
+    </label>
+
+    <label class="field"><span>Licence URL</span>
+      <input type="url" data-set="licenseUrl" placeholder="https://creativecommons.org/licenses/by/4.0/">
+      <em class="hint">Written into the image sitemap and the structured data.</em>
+    </label>
+
+    <label class="field"><span>Photographer / credit</span>
+      <input type="text" data-set="creator" placeholder="Field Notes">
+      <em class="hint">Leave empty to use the site name.</em>
+    </label>
+
+    <details>
+      <summary>Export options</summary>
+      <label class="field"><span>Max image width</span>
+        <select data-set="maxWidth">
+          <option value="1280">1280 px</option>
+          <option value="1600">1600 px</option>
+          <option value="1920">1920 px</option>
+          <option value="2560">2560 px</option>
+        </select>
+        <em class="hint">Larger originals are never upscaled.</em>
+      </label>
+      <label class="field"><span>WebP quality <output id="qualityOut">0.82</output></span>
+        <input type="range" data-set="webpQuality" min="0.5" max="0.95" step="0.01">
+      </label>
+      <label class="field"><span>Include original files</span>
+        <select data-set="includeOriginals">
+          <option value="yes">Yes — keep untouched originals</option>
+          <option value="no">No — processed images only</option>
+        </select>
+      </label>
+      <label class="field"><span>Write descriptions from photo data</span>
+        <select data-set="autoDescribe">
+          <option value="yes">Yes — fill the description field automatically</option>
+          <option value="no">No — leave descriptions to me</option>
+        </select>
+        <em class="hint">Uses only real EXIF facts (camera, lens, settings, date, GPS). Never invented text.</em>
+      </label>
+    </details>
+
+    <div class="issues" id="issues"></div>
+  </aside>
+
+  <section class="pane images-pane">
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Add photographs">
+      <strong>Drag &amp; drop photographs here</strong>
+      <span>or click to choose files — select several at once (Shift / ⌘ / Ctrl)</span>
+      <span class="dropzone-note">JPG, PNG, WebP, AVIF · camera data is read automatically</span>
+      <input type="file" id="input-images" accept="image/*" multiple hidden>
+    </div>
+    <div class="bulk">
+      <button class="chip" type="button" data-bulk="describe">Fill from photo data</button>
+      <button class="chip" type="button" data-bulk="alt">Fill missing alt text</button>
+      <button class="chip" type="button" data-bulk="orientation">Reset orientation to auto</button>
+      <button class="chip" type="button" data-bulk="sort">Landscape first</button>
+      <button class="chip" type="button" data-bulk="clear">Clear all</button>
+      <span class="count" id="image-count">0 photographs</span>
+    </div>
+    <p class="pane-note">Dropping more photographs <strong>adds</strong> them to the end of this list — nothing you already filled in is replaced.</p>
+    <div class="shot-list" id="shot-list"></div>
+  </section>
+
+  <section class="pane output-pane">
+    <div class="tabs" id="tabs" role="tablist">
+      <button class="tab is-active" data-tab="preview" role="tab" type="button">preview</button>
+      <button class="tab" data-tab="html" role="tab" type="button">index.html</button>
+      <button class="tab" data-tab="sitemap" role="tab" type="button">sitemap.xml</button>
+      <button class="tab" data-tab="robots" role="tab" type="button">robots.txt</button>
+      <button class="tab" data-tab="readme" role="tab" type="button">README.md</button>
+      <button class="tab" data-tab="css" role="tab" type="button">main.css</button>
+      <button class="tab" data-tab="js" role="tab" type="button">app.js</button>
+    </div>
+    <div class="output-body">
+      <div class="preview-wrap" id="preview-wrap"><iframe class="preview" id="preview" title="Generated site preview" sandbox="allow-scripts allow-same-origin allow-popups"></iframe></div>
+      <pre class="code" id="code" hidden></pre>
+      <div class="output-actions">
+        <button class="btn ghost" id="btn-rebuild" type="button">Rebuild</button>
+        <button class="btn ghost" id="btn-copy" type="button">Copy</button>
+        <button class="btn ghost" id="btn-open" type="button">Open preview in new tab</button>
+        <span class="output-meta" id="output-meta"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+window.SITE_CSS = __SITE_CSS_JSON__;
+window.SITE_JS = __SITE_JS_JSON__;
+window.SITE_TEMPLATE = __SITE_TEMPLATE_JSON__;
+</script>
+<script>__EXIF_JS__</script>
+<script>__GEN_JS__</script>
+<script>__ZIP_JS__</script>
+<script>__APP_JS__</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Replace yourdomain.com and image URLs before publishing. Image extensions help Google discover visual assets. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://yourdomain.com/</loc><lastmod>2026-08-25</lastmod>
+    <image:image><image:loc>https://images.unsplash.com/photo-1464822759023-fed622ff2c3b</image:loc><image:title>Golden evening light across the Dolomites</image:title><image:caption>Layered mountain ridges in Italy at golden hour.</image:caption></image:image>
+    <image:image><image:loc>https://images.unsplash.com/photo-1448375240586-882707db888b</image:loc><image:title>Misty pine forest</image:title><image:caption>Tall pines fading into silver morning mist.</image:caption></image:image>
+    <image:image><image:loc>https://images.unsplash.com/photo-1507525428034-b723cf961d3e</image:loc><image:title>Turquoise ocean waves</image:title><image:caption>Waves folding onto a pale sandy beach.</image:caption></image:image>
+    <image:image><image:loc>https://images.unsplash.com/photo-1511497584788-876760111969</image:loc><image:title>Fern fronds in woodland light</image:title><image:caption>Delicate fern fronds in the Olympic Peninsula.</image:caption></image:image>
+    <image:image><image:loc>https://images.unsplash.com/photo-1509316785289-025f5b846b35</image:loc><image:title>Orange desert dune at sunset</image:title><image:caption>Wind-carved dune with a long blue shadow.</image:caption></image:image>
+    <image:image><image:loc>https://images.unsplash.com/photo-1499002238440-d264edd596ec</image:loc><image:title>Lavender fields at dusk</image:title><image:caption>Rows of purple lavender beneath a pastel sky.</image:caption></image:image>
+  </url>
+</urlset>
