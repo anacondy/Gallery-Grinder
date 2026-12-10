@@ -4,10 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const Gen = require('./gen.js');
 const Zip = require('./zip.js');
-
-const template = fs.readFileSync('/tmp/tpl.html', 'utf8');
-const css = fs.readFileSync('/tmp/tpl-css.css', 'utf8');
-const js = fs.readFileSync('/tmp/tpl-js.js', 'utf8');
+const { template, css, js } = require('./test-assets.js');
 
 const images = [
   { id: 'a', slug: 'coast-at-dusk', title: 'Coast at dusk', alt: 'Warm sunset over a calm Pacific coastline', location: 'Oregon, USA', description: 'Evening light.', width: 3000, height: 1688, orientation: 'auto' },
@@ -109,9 +106,11 @@ images.forEach((img, i) => {
 (async () => {
   const blob = Zip.zipSync(files);
   const buffer = Buffer.from(await blob.arrayBuffer());
-  fs.writeFileSync('/tmp/site-package.zip', buffer);
-  fs.writeFileSync('/tmp/site-index.html', html);
-  fs.writeFileSync('/tmp/site-sitemap.xml', sitemap);
+  const scratch = path.join(__dirname, '..', 'tmp');
+  fs.mkdirSync(scratch, { recursive: true });
+  fs.writeFileSync(path.join(scratch, 'site-package.zip'), buffer);
+  fs.writeFileSync(path.join(scratch, 'site-index.html'), html);
+  fs.writeFileSync(path.join(scratch, 'site-sitemap.xml'), sitemap);
 
   const failed = checks.filter(c => !c.ok);
   checks.forEach(c => console.log((c.ok ? 'PASS  ' : 'FAIL  ') + c.name + (c.ok || !c.detail ? '' : '  →  ' + c.detail)));

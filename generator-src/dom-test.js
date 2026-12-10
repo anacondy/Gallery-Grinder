@@ -2,9 +2,18 @@
    Canvas is unavailable in jsdom, so raster export is expected to fail;
    everything else (state, UI, code generation) is exercised. */
 const fs = require('fs');
-const { JSDOM } = require('/tmp/node_modules/jsdom');
+const path = require('path');
 
-const html = fs.readFileSync('/home/user/gallery-generator.html', 'utf8');
+let JSDOM;
+try {
+  ({ JSDOM } = require('jsdom'));
+} catch (error) {
+  if (error.code !== 'MODULE_NOT_FOUND' || !error.message.includes('jsdom')) throw error;
+  console.log('SKIP DOM checks: jsdom is not installed');
+  process.exit(0);
+}
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'gallery-generator.html'), 'utf8');
 const errors = [];
 
 const dom = new JSDOM(html, {
@@ -48,7 +57,7 @@ function addFilesSync(list) {
   input.dispatchEvent(new window.Event('change', { bubbles: true }));
 }
 
-const fixture = name => new Uint8Array(fs.readFileSync('/home/user/generator-src/fixtures/' + name));
+const fixture = name => new Uint8Array(fs.readFileSync(path.join(__dirname, 'fixtures', name)));
 
 function setField(shotIndex, field, value) {
   const shot = doc.querySelectorAll('.shot')[shotIndex];

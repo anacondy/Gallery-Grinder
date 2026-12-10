@@ -1,12 +1,17 @@
 /* Integration test: the *exported* index.html must behave like the live site.
    Templates + generated cards, with CSS/JS inlined so jsdom can run it. */
 const fs = require('fs');
-const { JSDOM } = require('/tmp/node_modules/jsdom');
 const Gen = require('./gen.js');
+const { template, css, js } = require('./test-assets.js');
 
-const template = fs.readFileSync('/tmp/tpl.html', 'utf8');
-const css = fs.readFileSync('/tmp/tpl-css.css', 'utf8');
-const js = fs.readFileSync('/tmp/tpl-js.js', 'utf8');
+let JSDOM;
+try {
+  ({ JSDOM } = require('jsdom'));
+} catch (error) {
+  if (error.code !== 'MODULE_NOT_FOUND' || !error.message.includes('jsdom')) throw error;
+  console.log('SKIP export checks: jsdom is not installed');
+  process.exit(0);
+}
 
 const images = [
   { id: 'a', slug: 'coast-at-dusk', title: 'Coast at dusk', alt: 'Warm sunset over a calm Pacific coastline', location: 'Oregon, USA', description: '', width: 3000, height: 1688, orientation: 'auto' },
